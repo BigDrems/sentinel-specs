@@ -9,7 +9,7 @@
 | Set | Known locations | Required coordination | Miss → consequence |
 |---|---|---|---|
 | API/database/client contracts | None available | Unknown; inspect API schemas, Supabase migrations, and web/Android models once present | Miss → incompatible clients, rejected writes, or incorrect displays are possible; no specific failure is verified. |
-| Release identifiers | `sentinel-specs/git-guidelines.md`; component tags/branches unavailable | Keep annotated release tags aligned with the specified product prefix and chronological weekly build rules | Miss → tags can misidentify the tested commit or break release traceability. |
+| Release identifiers | `sentinel-specs/Deployment/git-guidelines.md`; component tags/branches unavailable | Keep annotated release tags aligned with the specified product prefix and chronological weekly build rules | Miss → tags can misidentify the tested commit or break release traceability. |
 
 No constants, enums, registries, column lists, error codes, or mirrored types could be inventoried. Add each as a numbered row with exact paths and test targets when code is available.
 

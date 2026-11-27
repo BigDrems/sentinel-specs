@@ -14,7 +14,7 @@ The workspace names four separate repositories: `sentinel-web` (front-end with r
 
 ## Decisions and inherited tradeoffs
 
-No implementation decision records or project history are available. The maturity-based promotion workflow in `../git-guidelines.md` is an explicit process rule, not proof that branches or deployment automation currently implement it.
+No implementation decision records or project history are available. The maturity-based promotion workflow in `../../Deployment/git-guidelines.md` is an explicit process rule, not proof that branches or deployment automation currently implement it.
 
 ## Debt register (ranked)
 

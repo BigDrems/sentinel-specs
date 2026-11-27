@@ -12,11 +12,18 @@ sentinel-ecosystem/
 ├── sentinel-android/   # Android app; exact source layout unavailable
 ├── sentinel-web/       # Web front end; exact source layout unavailable
 └── sentinel-specs/
-    ├── git-guidelines.md
-    └── skills/         # Engineering handoff documents
+    ├── Analysis/
+    │   ├── business-logic-v1.0.md
+    │   └── business-logic-v1.1.md
+    ├── Deployment/
+    │   └── git-guidelines.md
+    ├── Design/
+    │   └── db-schema/
+    └── Development/
+        └── skills/     # Engineering handoff documents
 ```
 
-Each component directory is a separate Git repository. In this snapshot, each has an `AGENTS.md`; `sentinel-specs` also has `git-guidelines.md`. No package manifests, build files, routing, migrations, or source directories were found.
+Each component directory is a separate Git repository. In this snapshot, each has an `AGENTS.md`; `sentinel-specs` also has `Deployment/git-guidelines.md`. No package manifests, build files, routing, migrations, or source directories were found.
 
 ## Where changes go
 
