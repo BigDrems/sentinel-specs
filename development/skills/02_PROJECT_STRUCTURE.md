@@ -17,9 +17,9 @@ sentinel-ecosystem/
     │   └── business-logic-v1.1.md
     ├── Deployment/
     │   └── git-guidelines.md
-    ├── Design/
-    │   └── db-schema/
     └── Development/
+        ├── migration/
+        │   └── v1.0.0.sql
         └── skills/     # Engineering handoff documents
 ```
 
