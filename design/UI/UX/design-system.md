@@ -1,6 +1,7 @@
 # BioMap Leyte — UI/UX Design System
 
 > **Scope:** Design foundation for `sentinel-web` (BioMap Leyte, operated by Makersphere).  
+> **Stack Alignment:** `sentinel-web` is built on **Nuxt 4** (Vue 3, Node.js 24 LTS, Yarn via Corepack, prerendered public/compliance routes on Vercel Hobby), paired with `sentinel-api` on **Flask** (Python on Vercel Hobby, returning `{ data, feedback: { opCode, message } }` envelopes).  
 > **Single source of truth for implementation:** All visual tokens defined here live in one stylesheet at `sentinel-web/app/assets/css/tokens.css`. Components and layouts must reference CSS custom properties (`var(--bm-*)`) rather than hardcoded hex colors, pixel spacings, or font stacks.
 
 ---
@@ -144,3 +145,15 @@ BioMap Leyte sits at the intersection of community wildlife observation, ecologi
 9. **Manage Cookies Modal (`CookiePreferencesModal`)**
    - Accessible dialog (`role="dialog"`, `aria-modal="true"`, `Escape` to close) opened from the cookie notice or footer.
    - Displays **Strictly Necessary** (always enabled, locked) and **Preferences** (optional toggle, default off), with Save Preferences, Essential Only, and Accept All actions.
+
+---
+
+## 6. Nuxt & Flask Integration Guidelines
+
+- **Nuxt 4 (`sentinel-web`):**
+  - Load `~/assets/css/tokens.css` before `~/assets/css/main.css` in `nuxt.config.ts` so every page, layout, and Vue SFC inherits the same `--bm-*` custom properties.
+  - Prerender static/public routes (`/`, `/privacy`, `/terms`, `/cookies`, `/data-deletion`) at build time and keep Nitro server routes minimal (such as `/api/health`) to stay well under Vercel Hobby's 10-second function timeout.
+  - Keep Cookie Consent persistence behind one async seam (`app/utils/cookieConsent.ts`) so migrating from browser `localStorage` to a future `sentinel-api` endpoint requires zero component changes.
+- **Flask (`sentinel-api`):**
+  - `sentinel-api` serves JSON responses in the `{ data, feedback: { opCode, message } }` envelope over strict CORS allowlists (`CORS_ALLOWED_ORIGINS`) with Bearer token authentication.
+  - Future form banners, empty states, and error callouts in `sentinel-web` should render `feedback.message` using `.bm-callout` semantic variants (`active`, `planned`, `danger`) without exposing raw stack traces or tokens.
