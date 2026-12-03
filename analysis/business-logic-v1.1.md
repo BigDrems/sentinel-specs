@@ -84,6 +84,6 @@
 
 ## Notes
 
-- Four public repositories: `sentinel-api` (Hono), `sentinel-web` (React), `sentinel-android` (Kotlin), and `sentinel-specs` (this repository). The API's `GET /v1/openapi.json` is the contract.
+- Four public repositories: `sentinel-api` (Flask), `sentinel-web` (Nuxt), `sentinel-android` (Kotlin), and `sentinel-specs` (this repository). The API's `GET /v1/openapi.json` is the contract.
 - Android is Contributor-only; Reviewer and Admin work happens on Web.
 - Deferred: Admin UI for roles and Taxa, Android Explore tab, iOS, AI note summaries, species/keyword filters, rate limiting, self-serve account deletion and data export, offline editing, Gemini paid tier.
