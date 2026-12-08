@@ -14,7 +14,7 @@
 |---|---|
 | Device evidence comes from the **physical Samsung SM-A176B**, run from Android Studio. No emulator results are accepted as evidence. | Project owner's standing rule; camera, GPS, Doze, and Samsung battery management behave differently on real hardware. |
 | Record in each evidence note: commit hash, build type, the device's Android and One UI versions (read from Settings → About phone), and network conditions used. | Makes a pass reproducible and comparable across milestones. |
-| JVM tests: `./gradlew testDebugUnitTest`. On-device instrumented tests: `./gradlew connectedDebugAndroidTest` with only the SM-A176B attached. | Current baseline: 85 JVM tests pass; the only instrumented test is the template `ExampleInstrumentedTest`. |
+| JVM tests: `./gradlew testDebugUnitTest`. On-device instrumented tests: `./gradlew connectedDebugAndroidTest` with only the SM-A176B attached. | Current baseline (LT8 Milestone 4, 2026-12-09): 170 JVM tests pass, including Robolectric journey, recreation and malformed-data tests at SDK 26 and 36. Instrumented: `DraftJourneyTest`, `DraftRecreationTest`, `ExampleInstrumentedTest` ([android-lt8-milestone-4-record.md](android-lt8-milestone-4-record.md)). |
 | Never put real coordinates, tokens, or personal data in test fixtures, screenshots, or logs attached to a PR. Use synthetic points and a seeded test account. | Business logic: no per-user trails; logs exclude tokens. |
 | Never commit `local.properties`, keystores, or any key/URL secret. | It is already git-ignored; keep it that way. |
 
@@ -29,7 +29,7 @@
 | Capture | CameraX (`CaptureViewModel`, `CaptureScreens`); permission requested in context | `CaptureFlowTest` | ✅ |
 | Location | `location/LocationReader.kt`: one-shot `getCurrentLocation`, 15 s timeout, fine or coarse; `LocationFix.toString()` hides coordinates | `CaptureFlowTest` | ✅ foreground-only |
 | Local Drafts | Room `SentinelDatabase` v1 (`observation`, `observation_media`), `DraftRepository`, photos in `filesDir/observations/` | `DraftRepositoryTest`, `DraftValidationTest`, `DraftFormTest` | ✅ |
-| Draft editor | `DraftEditorScreen`, `EditDraftViewModel`, `missingForSubmit` (category, location, photo ≤10 MB) | `DraftFormTest`, `DraftValidationTest` | ✅ |
+| Draft editor | `DraftEditorScreen`, `EditDraftViewModel`, `missingForSubmit` (category, location, photo ≤10 MB); unsaved form kept in saved state when Android destroys the screen or kills the app | `DraftFormTest`, `DraftValidationTest`, `EditDraftViewModelTest`, `ScreenDestroyedTest` | ✅ |
 | Backup exclusion | `data_extraction_rules.xml`, `backup_rules.xml`, `allowBackup=false` | none | ✅ untested |
 | Navigation | `navigation/Navigation.kt` `Navigator`; disabled routes never open (`FeatureFlags.COMMUNITY_ENABLED=false`, `EXPLORE_ENABLED=false`) | `NavigatorTest` | ✅ |
 | Sign-in | `LoginScreen`: one disabled "Sign in with Google" button, marked not available yet (committed `a40a16d`) | `OnboardingScreensTest` | ✅ honest placeholder |
@@ -124,7 +124,7 @@ Each criterion is pass/fail. "Device" means the SM-A176B per §1.
 | A5-3 | Capture-to-Draft-saved ≤ 3 s with a fix available, and capture works with location denied (Draft saved without location and flagged as missing). | Device stopwatch, 5 runs; existing validation test. |
 | A5-4 | TalkBack can complete sign-in, consent, capture, and edit; touch targets ≥ 48 dp; text scales to 200 % without clipping key actions. | Manual accessibility drill on device. |
 | A5-5 | `versionCode` increments; release tag follows `ACN.01.0.00Z` rules in `deployment/git-guidelines.md`. | Tag review. |
-| A5-6 | No unhandled exception from unknown enum values (L-1 `textToCategory` `.first{}`) — unknown server values map to a safe fallback. | Unit test with an unknown category. |
+| A5-6 | No unhandled exception from unknown enum values (L-1 `textToCategory` `.first{}`) — unknown server values map to a safe fallback. | Unit test with an unknown category. **Met 2026-12-08** (LT8 Milestone 4, Defect 1): unknown values read as no category; `MalformedDataTest`. |
 
 ---
 

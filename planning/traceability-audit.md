@@ -111,7 +111,7 @@ Paths below are **proposals** derived from reserved op codes and ADRs. They are 
 
 | # | Fact | Copies (must change together) | State |
 |---|---|---|---|
-| L-1 | Wildlife categories `bird, mammal, reptile, amphibian, insect, other` | `v1.0.0.sql` enum `wildlife_category`; API `translation.WILDLIFE_CATEGORIES`; OpenAPI `WildlifeCategory`; Android `data/local/DraftEntities.kt` `WildlifeCategory` + `Converters.categoryToText/textToCategory` | ✅ match. Android `textToCategory` uses `.first{}` → **crash** on an unknown value |
+| L-1 | Wildlife categories `bird, mammal, reptile, amphibian, insect, other` | `v1.0.0.sql` enum `wildlife_category`; API `translation.WILDLIFE_CATEGORIES`; OpenAPI `WildlifeCategory`; Android `data/local/DraftEntities.kt` `WildlifeCategory` + `Converters.categoryToText/textToCategory` | ✅ match. Android `textToCategory` crash on an unknown value **fixed 2026-12-08** (LT8 Milestone 4, Defect 1): unknown values read as no category and are logged; `MalformedDataTest` |
 | L-2 | Observation status | SQL `observation_status` (`submitted, under_review, needs_changes, approved, rejected, withdrawn`); API `OBSERVATION_STATUS_DB_TO_API` (`pending, claimed, needs_changes, approved, rejected, withdrawn`) | ⚠️ two vocabularies (D-1) |
 | L-3 | Role | SQL `user_role` (`admin`); API `UserRole.ADMINISTRATOR` (`administrator`) + module-level assert in `auth.py` | ⚠️ D-2 |
 | L-4 | 10 MB photo cap | SQL `observation_media.file_size ≤ 10485760`; API `storage.MAX_OBJECT_BYTES`; Android `DraftValidation.MAX_PHOTO_BYTES`; web `compliance.ts` text | ✅ |
