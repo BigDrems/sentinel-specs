@@ -2,9 +2,9 @@
 
 **Purpose:** The planning baseline required by [`development/development-prompt.md`](../development/development-prompt.md): what `sentinel-android` does today, what each later milestone must prove, and which back-end work blocks it. Read before writing any Android integration code. Cross-references (`SR-`, `E-`, `D-`, `S-`, `R-`, `L-`) point to [`traceability-audit.md`](traceability-audit.md).
 
-**Status 2026-12-08:** A0-1 – A0-3 met in the working tree (uncommitted) and verified by the owner on the SM-A176B; O-6 and O-7 resolved (audit §12).
+**Status 2026-12-08:** A0-1 – A0-4 met. A0-1 – A0-3 are committed in `sentinel-android` `a40a16d` and were verified by the owner on the SM-A176B; 85 JVM tests pass (A0-4). O-6 and O-7 resolved (audit §12). Evidence and decisions: [`android-milestone-a0-record.md`](android-milestone-a0-record.md).
 
-**Confidence note:** Verified against `sentinel-android` `main` @ `884c4bb`, `sentinel-api` `main` @ `b851321`, `v1.0.0.sql`, and business-logic-v1.1 on 2026-12-08. Milestone names A0–A5 are **proposed groupings**; the approved procedures may renumber them, but each criterion should survive regrouping. The code wins.
+**Confidence note:** Verified against `sentinel-android` `main` @ `884c4bb` (§1, §2, and A0 rechecked @ `a40a16d` on 2026-12-08), `sentinel-api` `main` @ `b851321`, `v1.0.0.sql`, and business-logic-v1.1 on 2026-12-08. Milestone names A0–A5 are **proposed groupings**; the approved procedures may renumber them, but each criterion should survive regrouping. The code wins.
 
 ---
 
@@ -14,7 +14,7 @@
 |---|---|
 | Device evidence comes from the **physical Samsung SM-A176B**, run from Android Studio. No emulator results are accepted as evidence. | Project owner's standing rule; camera, GPS, Doze, and Samsung battery management behave differently on real hardware. |
 | Record in each evidence note: commit hash, build type, the device's Android and One UI versions (read from Settings → About phone), and network conditions used. | Makes a pass reproducible and comparable across milestones. |
-| JVM tests: `./gradlew testDebugUnitTest`. On-device instrumented tests: `./gradlew connectedDebugAndroidTest` with only the SM-A176B attached. | Current baseline: 74 JVM tests pass; the only instrumented test is the template `ExampleInstrumentedTest`. |
+| JVM tests: `./gradlew testDebugUnitTest`. On-device instrumented tests: `./gradlew connectedDebugAndroidTest` with only the SM-A176B attached. | Current baseline: 85 JVM tests pass; the only instrumented test is the template `ExampleInstrumentedTest`. |
 | Never put real coordinates, tokens, or personal data in test fixtures, screenshots, or logs attached to a PR. Use synthetic points and a seeded test account. | Business logic: no per-user trails; logs exclude tokens. |
 | Never commit `local.properties`, keystores, or any key/URL secret. | It is already git-ignored; keep it that way. |
 
@@ -24,17 +24,17 @@
 
 | Area | Implementation | Tests | Verdict |
 |---|---|---|---|
-| Identity | `applicationId`/`namespace` `com.makersphere.biomapleyte`; `minSdk 26`, `targetSdk 36`, `compileSdk 36`; `versionCode 1` | — | Preserve; never change the application id |
-| Toolchain | AGP 9.5.1, Kotlin 2.2.10, KSP 2.3.15, Gradle wrapper 9.6.0, Java 11 bytecode, Compose BOM 2026.02.01 | build passes | Pinned in `gradle/libs.versions.toml`; upgrade only deliberately |
+| Identity | `applicationId`/`namespace` `com.makersphere.biomapleyte`; `minSdk 26`, `targetSdk 36`, `compileSdk 36`; `versionCode 1`, `versionName "1.0.0"` | — | Preserve; never change the application id |
+| Toolchain | AGP 9.5.1, Kotlin 2.2.10, KSP 2.3.15, Gradle wrapper 9.6.0, Java 11 bytecode, Compose BOM 2026.02.01; Gradle runs on Java 25 (team standard Oracle JDK 25) | build passes | Pinned in `gradle/libs.versions.toml`; upgrade only deliberately |
 | Capture | CameraX (`CaptureViewModel`, `CaptureScreens`); permission requested in context | `CaptureFlowTest` | ✅ |
 | Location | `location/LocationReader.kt`: one-shot `getCurrentLocation`, 15 s timeout, fine or coarse; `LocationFix.toString()` hides coordinates | `CaptureFlowTest` | ✅ foreground-only |
 | Local Drafts | Room `SentinelDatabase` v1 (`observation`, `observation_media`), `DraftRepository`, photos in `filesDir/observations/` | `DraftRepositoryTest`, `DraftValidationTest`, `DraftFormTest` | ✅ |
 | Draft editor | `DraftEditorScreen`, `EditDraftViewModel`, `missingForSubmit` (category, location, photo ≤10 MB) | `DraftFormTest`, `DraftValidationTest` | ✅ |
 | Backup exclusion | `data_extraction_rules.xml`, `backup_rules.xml`, `allowBackup=false` | none | ✅ untested |
 | Navigation | `navigation/Navigation.kt` `Navigator`; disabled routes never open (`FeatureFlags.COMMUNITY_ENABLED=false`, `EXPLORE_ENABLED=false`) | `NavigatorTest` | ✅ |
-| Sign-in | `LoginScreen`: one disabled "Sign in with Google" button, marked not available yet (2026-12-08, uncommitted) | `OnboardingScreensTest` | ✅ honest placeholder |
+| Sign-in | `LoginScreen`: one disabled "Sign in with Google" button, marked not available yet (committed `a40a16d`) | `OnboardingScreensTest` | ✅ honest placeholder |
 | Privacy Notice | Placeholder screen | none | ❌ D-22 |
-| Profile | `ProfileContent`: "Not signed in" + real Draft count; gamification removed (2026-12-08, uncommitted) | `ProfileContentTest` | ✅ |
+| Profile | `ProfileContent`: "Not signed in" + real Draft count; gamification removed (committed `a40a16d`) | `ProfileContentTest` | ✅ |
 | Networking | none; no `INTERNET` permission — **added with the first network feature (audit O-6)** | none | ⏸ D-18 |
 
 ---

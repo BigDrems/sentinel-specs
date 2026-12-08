@@ -94,7 +94,7 @@ Paths below are **proposals** derived from reserved op codes and ADRs. They are 
 |---|---|---|---|---|
 | E-1 | Current Privacy Notice (SR-2, SR-11) | `PRIVACY_NOTICE_OK` | `GET /v1/privacy-notice` → `{uuid, version, url, effectiveAt}` | A1 |
 | E-2 | Own profile read (SR-2, SR-12) | `PROFILE_OK` | `GET /v1/me` → role, displayName, publicAttributionEnabled, consent state vs current notice | A1, A2 |
-| E-3 | Record Consent (SR-2) | `CONSENT_RECORDED` | `POST /v1/me/consent` `{noticeUuid, licenseAccepted:true, displayName, publicAttributionEnabled}` | A1 |
+| E-3 | Record Consent (SR-2) | `CONSENT_RECORDED` | `POST /v1/me/consent` `{privacyNoticeUuid, acceptPrivacyNotice: true, acceptLicense: true, displayName, attributionPreference}`; the server sets the consent and license times. Defined in open PR #23 (`sentinel-api` `feature/6-privacy-consent-profile` @ `bd7c3f1`), not merged (updated 2026-12-08, DR-5) | A1 |
 | E-4 | Update profile (SR-12) | `PROFILE_UPDATED` | `PATCH /v1/me` | A2 |
 | E-5 | Signed upload URL (SR-5, SR-6) | ADR-0002, `UPLOAD_URL_ISSUED`, `UNSUPPORTED_MEDIA_TYPE` | `POST /v1/uploads` `{uuid, fileType, fileSize}` → `{signedUrl, token, path}`; creates unattached `observation_media` | A3 |
 | E-6 | Create/sync Observations (SR-5, SR-6) | `OBSERVATION_SUBMITTED`, `MEDIA_NOT_READY`, `upsert_batch` | Idempotent push keyed by client `uuid`, ≤100 rows, explicit field allowlist, attaches media + EXIF strip | A3 |
@@ -266,6 +266,7 @@ Not changed in any repository. Each needs its owner's agreement before work star
 | O-4 | Privacy Notice and compliance inventory do not cover Android on-device data (Drafts with exact locations, photos, future tokens) | D-21, R-7 | `sentinel-web` (+ Android input) | RA 10173 transparency; web `AGENTS.md` rule requires the update in the same change set as Android storage changes. | A1 (token store), A3 |
 | O-5 | Wrong paths in instructions: root `AGENTS.md` (`*-specs/skills/*.md`, `*-specs/git-guidelines.md`) and `development/development-prompt.md` (`*-specs/planning/business-logic.md`, `*-specs/design/` access rules, API, database) | D-13 | workspace / `sentinel-specs` | Agents and new engineers read files that do not exist and miss the real ones. | — |
 | O-6 | **Resolved 2026-12-08 (project owner).** Milestone ordering vs `INTERNET`: add `android.permission.INTERNET` in the same change as the first feature that actually uses the network (real sign-in or sync), whichever comes first; never ahead of it. | D-18, §10.2 | — | Keeps the permission tied to real network use, so no build requests it without needing it. | — |
+| O-8 | AI retry contract drift (milestone record DR-6): E-9 and acceptance A4-4 expect `POST /v1/me/observations/{uuid}/ai-analysis` returning `AI_ANALYSIS_QUEUED`; `sentinel-api` `main` has a synchronous `POST /v1/me/observations/{uuid}/ai/retry` (`AI_ANALYSIS_COMPLETED` / `AI_ANALYSIS_UNAVAILABLE`), and `AI_ANALYSIS_QUEUED` is not in the operation code registry. E-9 and A4-4 are unchanged until the owner decides. | E-9, A4-4 | AI (#10) owner | Android would test for an op code the API never returns. | A4 |
 | O-7 | **Resolved 2026-12-08 (project owner): approved.** "Get started" stays local-only (capture and edit Drafts on the phone, nothing syncs, Profile says "Not signed in") until real sign-in exists. Verified by the owner on the SM-A176B. | §10.1 | — | — | — |
 
 ---
@@ -278,3 +279,8 @@ Not changed in any repository. Each needs its owner's agreement before work star
 | 2026-12-08 | O-6 resolved: `INTERNET` is added in the same change as the first network feature (real sign-in or sync), whichever comes first. | project owner | §10.2, §11, `android-milestone-acceptance.md` A1-7 / A3-0 |
 | 2026-12-08 | `development/development-prompt.md` goes into the `sentinel-specs` commit; its location is set by LT8 Procedure 5 step 3. | project owner | — |
 | 2026-12-08 | `development/skills/` rewrite stays out of commits until the team approves it. | project owner | — |
+| 2026-12-08 | D-A0-1: Oracle JDK 25 is the team standard for running Gradle (installed per LT8 Procedure 1); the toolchain stays Java 25 with no vendor lock. | project owner | `android-milestone-a0-record.md` §2, §6 |
+| 2026-12-08 | D-A0-2: `versionName` → `"1.0.0"`; `versionCode` stays 1. | project owner | `android-milestone-a0-record.md` §1 |
+| 2026-12-08 | D-A0-3: declare `lifecycle-runtime-compose`, align Lifecycle to one version, add signing patterns to `.gitignore` (done in the `sentinel-android` working tree). | project owner | `android-milestone-a0-record.md` §2, §6 |
+| 2026-12-08 | D-A0-4: acceptance doc (DR-4) and E-3 (DR-5) updated now; DR-6 recorded as O-8 for the AI (#10) owner, AI criteria unchanged. | project owner | §3.1, §11, `android-milestone-acceptance.md` |
+| 2026-12-08 | R-A0-2: the My Observations test is added in Milestone 3. | project owner | `android-milestone-a0-record.md` §6 |
