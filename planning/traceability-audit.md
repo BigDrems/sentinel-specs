@@ -283,4 +283,4 @@ Not changed in any repository. Each needs its owner's agreement before work star
 | 2026-12-08 | D-A0-2: `versionName` → `"1.0.0"`; `versionCode` stays 1. | project owner | `android-milestone-a0-record.md` §1 |
 | 2026-12-08 | D-A0-3: declare `lifecycle-runtime-compose`, align Lifecycle to one version, add signing patterns to `.gitignore` (done in the `sentinel-android` working tree). | project owner | `android-milestone-a0-record.md` §2, §6 |
 | 2026-12-08 | D-A0-4: acceptance doc (DR-4) and E-3 (DR-5) updated now; DR-6 recorded as O-8 for the AI (#10) owner, AI criteria unchanged. | project owner | §3.1, §11, `android-milestone-acceptance.md` |
-| 2026-12-08 | R-A0-2: the My Observations test is added in Milestone 3. | project owner | `android-milestone-a0-record.md` §6 |
+| 2026-12-08 | R-A0-2: the My Observations test is added in LT8 Procedure 5 Milestone 3 (Application Development), the next handout milestone. | project owner | `android-milestone-a0-record.md` §6 |
