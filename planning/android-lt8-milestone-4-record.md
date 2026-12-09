@@ -11,6 +11,7 @@ Record for verifying and hardening the Milestone 3 journey in `sentinel-android`
 | Not applicable yet | Unavailable network, slow responses, unauthorized requests and malformed responses: the journey makes no network call and the app has no `INTERNET` permission (§5) |
 | Result | **5 defects found and fixed**, each with a test that failed before the fix and passes after it (§3). `testDebugUnitTest` **170 passed** (132 at `ebdf659`). `connectedDebugAndroidTest` on the SM-A176B passed under 5 phone configurations, and again on the final build. Lint: 0 errors, 25 warnings (31 at `ebdf659`). Every device check passed after the fixes |
 | Evidence | Text only: test results, `adb` event logs, settings history, row counts and hashes. No screenshots; no coordinate values |
+| Steps 15–16 (2026-12-09) | Two changes after exploring the app: Save returns to My Observations; start screen and system back (§10). On top of commit `f3ca1d6`; not committed |
 
 Times in §2 and §4 are the phone's local time (UTC+8) unless marked UTC.
 
@@ -210,3 +211,91 @@ No schema change, no new on-device store (the saved state is Android's own, hold
 | R-M4-8 | ~~The final build had no `connectedDebugAndroidTest` run~~ **Resolved**: 3/3 on the SM-A176B (§4, final run) | — | — |
 | R-M4-9 | 25 lint warnings (§6) | None on behavior | Dependency upgrades as a deliberate change |
 | — | Still open from Milestone 3: M3-3 (closing the permission popup without choosing shows "blocked" once), M3-4 (orphan photo after a kill in "Draft not saved"). From A0: R-A0-5, R-A0-6 / O-4, DR-6 / O-8 | | Unchanged |
+
+---
+
+## 10. Steps 15–16 exploration
+
+Changes made after exploring the app (LT8 step 16), on top of `sentinel-android` `main` @ `f3ca1d6` (Milestone 4 committed). Not committed. Recorded 2026-12-09.
+
+### Fix 1: start screen and system back
+**Status: implemented; the owner's hand check passed on the SM-A176B on 2026-12-09** (below). An earlier hand check was made on the `f3ca1d6` build, which doesn't contain this fix, so it isn't counted.
+
+| Behavior | Before (`f3ca1d6`) | Now |
+|---|---|---|
+| Launch after "Get started" was tapped once | A launch with no saved pages (after the app was closed from Recents, killed, or the phone restarted) showed Welcome again | Opens My Observations, including after the app was closed or killed. Welcome still shows on a fresh install or after clearing the app's data |
+| System back on Profile | Left the app (Profile is a tab with nothing under it) | Goes to My Observations. Any other bottom-bar tab returns to the start tab (`HomeRoute` in `navigation/Navigation.kt`) |
+| System back on My Observations | Left the app | Unchanged: the app doesn't handle it, so Android leaves the app |
+| System back on the camera, the Draft editor and the sign-in screen | Previous page | Unchanged |
+
+**How:**
+- `data/local/StartChoice.kt` (new) keeps one yes/no in `shared_prefs/start_choice.xml`: "Get started was tapped on this install". It holds no account data.
+- `MainActivity` reads it once per launch and starts the `Navigator` at My Observations when it is set; "Get started" sets it.
+- `Navigator.handlesSystemBack` / `systemBack()` decide what Android's back does. `back()`, used by the screens' own back arrows, is unchanged.
+- The new file is excluded from cloud backup, device transfer (`data_extraction_rules.xml`) and Android 11 backup (`backup_rules.xml`), like the Drafts, so it stays on this phone.
+
+**Privacy:** this is a new on-device store, though it holds only that one choice. It belongs in the list of Android on-device data that the Privacy Notice must describe (audit O-4 / R-7, A0 R-A0-6, still open). `sentinel-web` was not changed.
+
+**Side effect:** once "Get started" has been tapped, Welcome's "I already have an account" (the disabled sign-in screen) can't be reached until the app's data is cleared. Sign-in is disabled anyway; revisit with A1.
+
+**Regression tests (new):**
+- `NavigatorTest` +5: back on Profile → My Observations; not handled on My Observations or Welcome; camera, editor and sign-in still close; a page opened on Profile goes back to Profile first.
+- `StartChoiceTest` (SDK 26, 36): not chosen on a fresh install; kept for the next launch; forgotten when the data is cleared; excluded from backup and transfer.
+- `StartAndBackTest` (SDK 26, 36, through the real `MainActivity`): fresh install shows Welcome; after "Get started", a new launch opens My Observations; back on Profile → My Observations, and the app leaves back on My Observations to Android; back still closes the camera, the editor and sign-in.
+- Device tests: `TestData.clearStartChoice()` makes each device test start at Welcome, as on a fresh install.
+
+### Fix 2: Save returns to My Observations
+**Status: implemented; passed on the SM-A176B** in `DraftJourneyTest` and in the owner's hand check (below).
+
+| Case | Before | Now |
+|---|---|---|
+| Save works | The editor stayed open and said "Draft saved"; the user tapped back | Goes back to My Observations by itself, which says "Draft saved" |
+| Something was typed while Save was running | — | Stays in the editor and says "Draft saved" there, so the new typing isn't lost |
+| Save fails | Stayed in the editor: "Couldn't save the draft. Try again." | Unchanged |
+| After a capture | "Draft saved on this phone" in the editor | Unchanged |
+
+**How:** `EditDraftViewModel` reports `EditorMessage.SavedClose` when the save worked and nothing is left unsaved. `DraftEditorScreen` then calls `onSaved`, and `MainActivity` sets a saveable "Draft saved" notice and goes back. `FieldLogScreen` shows the notice once; it is marked as shown when it appears, so it isn't repeated after opening another Draft.
+
+**Tests:**
+- `EditDraftViewModelTest` +2: a save with nothing left unsaved closes; a failed save keeps the editor, its message and the typing.
+- `DraftEditorSaveTest` (new): Save hands over once without tapping back; a failed save stays with the existing message. `FakeDraftDao.failSaves` added.
+- Updated: `JourneyCompatTest` (all 12 profiles land on My Observations with "Draft saved" and the Draft listed), `DraftJourneyTest`, `DraftRecreationTest` (no back tap after Save).
+
+### Results (both fixes)
+| Check | Result |
+|---|---|
+| `:app:testDebugUnitTest` | **197 tests, 0 failures** (170 at `f3ca1d6`; +4 for fix 2, +23 for fix 1) |
+| `:app:assembleDebug` | BUILD SUCCESSFUL |
+| `:app:connectedDebugAndroidTest` | **3/3** on the SM-A176B, 2026-12-08 23:27 UTC (`DraftJourneyTest` 6.6 s, `DraftRecreationTest` 11.5 s, `ExampleInstrumentedTest`). `adb devices` listed only the SM-A176B. Gradle uninstalled the app afterwards |
+
+During development one new test (`StartAndBackTest`) tapped "Record a sighting" before Room's first query had answered. It now waits for "No drafts yet", like the other journey tests. That was a test problem, not an app defect.
+
+### Owner's hand check on the SM-A176B, 2026-12-09
+The build under test was installed at 08:04:05 phone time, from Android Studio (`firstInstallTime`). The installed APK contains both fixes (`StartChoice`, `handlesSystemBack`, `SavedClose` are in its code). Each step was checked against the phone's event log and main log; times are phone time (UTC+8). Owner's notes: none.
+
+| # | Step | Owner | Phone log |
+|---|---|---|---|
+| 1 | Fresh install: Welcome shows; **Get started** → My Observations | ok | First launch 08:04:06, after the install |
+| 2 | Swiped away in Recents, opened from the icon → My Observations | ok | `remove task` 08:05:02; new launch from the icon 08:05:03 |
+| 3 | Phone restarted, app opened → My Observations | ok | Rechecked after the first report, which the log didn't confirm (no restart since 2026-11-26). "Get started" choice stored at 08:55:00 (`start_choice.xml`: `local_start_chosen` = true); phone restarted 08:55:47 (boot time); app opened 08:57:33 in a new process |
+| 4 | Profile tab, system back → My Observations | ok | Inside the app; no event to check |
+| 5 | My Observations, system back → home screen; reopening → My Observations | ok | Three times Android sent the app to the background without the user leaving (`wm_pause_activity … userLeaving=false`, then stop) and it was resumed (08:05:27, 08:05:36, 08:06:07) |
+| 6 | Record a sighting, system back → My Observations | ok | Camera opened 08:05:46 |
+| 7 | Open a Draft, system back → My Observations ("Discard changes?" if edited) | ok | Inside the app; no event to check |
+| 8 | Open a Draft, pick a category, **Save** → My Observations with "Draft saved", no back tap | ok | Inside the app; no event to check |
+| 9 | Take a photo → the editor shows "Draft saved on this phone" | ok | Photos taken 08:06:00 and 08:07:09 |
+| 10 | Clear data, open the app → Welcome | ok | Data cleared 08:07:47; app opened 08:07:56 |
+
+**Result:** all 10 steps passed. Steps 4, 7 and 8 rest on the owner's report and on the automated tests (`StartAndBackTest`, `NavigatorTest`, `DraftEditorSaveTest`, `DraftJourneyTest`). An earlier report of this list (07:32) was not recorded: the app was not installed on the phone after 07:27:58, so it couldn't have been checked on this build.
+
+### Files changed (`sentinel-android`, not committed)
+| File | Change |
+|---|---|
+| `data/local/StartChoice.kt` | **new** (fix 1) |
+| `MainActivity.kt` | Starts at My Observations when chosen; back via `systemBack()`; the "Draft saved" notice (fix 2) |
+| `navigation/Navigation.kt` | `handlesSystemBack`, `systemBack()` (fix 1) |
+| `res/xml/data_extraction_rules.xml`, `res/xml/backup_rules.xml` | Exclude `start_choice.xml` (fix 1) |
+| `ui/screens/EditDraftViewModel.kt` | `EditorMessage.SavedClose` (fix 2) |
+| `ui/screens/DraftEditorScreen.kt` | `onSaved`, `DRAFT_SAVED_TEXT` (fix 2) |
+| `ui/screens/FieldLogScreen.kt` | Shows "Draft saved" once (fix 2) |
+| Tests | New: `StartAndBackTest`, `data/local/StartChoiceTest`, `ui/screens/DraftEditorSaveTest`. Changed: `NavigatorTest`, `EditDraftViewModelTest`, `JourneyCompatTest`, `FakeDraftDao`, `androidTest/DraftJourneyTest`, `androidTest/DraftRecreationTest`, `androidTest/TestData` |
