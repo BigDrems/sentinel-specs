@@ -522,9 +522,10 @@ Follow these rules whenever you create release tags for a repository:
 
 | Tag | ISO week | Release date | Commit |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| `ASN.01.0.001` | 2026-W46 | 2026-11-13 | `0b2e7fb` |
+| `ASN.01.0.002` | 2026-W49 | 2026-12-05* | `884c4bb` |
 
-Next release: **`ACN.01.0.001`**.
+Next release: **`ASN.01.0.003`**.
 
 #### code-name-web — web front-end (WCN)
 
@@ -546,9 +547,12 @@ Next release: **`BCN.01.0.001`**.
 
 | Tag | ISO week | Release date | Commit |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| `SSN.01.0.001` | 2026-W46 | 2026-11-13 | `ea0786f` |
+| `SSN.01.0.002` | 2026-W47 | 2026-11-20 | `3f42f30` |
+| `SSN.01.0.003` | 2026-W48 | 2026-11-28* | `8d60eb7` |
+| `SSN.01.0.004` | 2026-W49 | 2026-12-04 | `3b07243` |
 
-Next release: **`SCN.01.0.001`**.
+Next release: **`SSN.01.0.005`**.
 
 Tags follow the same derivation rules above. Once the first weekly release is
 cut, record it here in the same format.
