@@ -39,6 +39,13 @@ begin
       using errcode = '22023';
   end if;
 
+  if p_operation = 'submit' then
+    -- Serialize concurrent requests for the same clientUuid before media checks.
+    perform pg_advisory_xact_lock(
+      hashtextextended(p_observation_uuid::text, 0)
+    );
+  end if;
+
   if exists (
     select 1
       from jsonb_object_keys(p_payload) as fields(field_name)

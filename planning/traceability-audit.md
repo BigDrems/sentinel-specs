@@ -2,22 +2,42 @@
 
 **Purpose:** Map every requirement in the agreed business logic to where it is (or is not) implemented, the data/API contract it depends on, its security behavior, and the tests that prove it. Record drift, contradictions, missing endpoints, schema issues, and undocumented configuration so they can be resolved by the owning repository before Android integration work starts.
 
-**Confidence note:** Verified on 2026-12-08 against these exact snapshots. The code wins; this document is a bug wherever it disagrees with code.
+**Historical matrix note:** Sections 2–12 retain the 2026-12-08 audit baseline and are superseded for Issue #9, Privacy Notice/Profile, AI Analysis, and current repository snapshots by the update immediately below. Do not treat older status symbols or test counts in those sections as current. The code wins; this document is a bug wherever it disagrees with code.
 
 | Repository | Branch / commit | Remote | How verified |
 |---|---|---|---|
-| `sentinel-specs` | `main` @ `3b07243` (+ untracked `development/development-prompt.md`) | `BigDrems/sentinel-specs` | Read every file |
-| `sentinel-api` | `main` @ `b851321` (== `origin/main` after fetch) | `vsubjcalapre/sentinel-api` | Read every source file; `pytest`: **152 passed** (Python venv outside the repo) |
-| `sentinel-web` | `main` @ `2a1661d` | `BigDrems/sentinel-web` | Read config, data, utils, pages; tests **not run** (no `node_modules`; `yarn install` not performed) |
-| `sentinel-android` | `main` @ `884c4bb` | `BigDrems/sentinel-android` | Read data, location, navigation, screens touched by requirements; `./gradlew testDebugUnitTest`: **74 passed, 0 failed** |
+| `sentinel-specs` | `main` @ `cfef77e` (equal to `origin/main`) | `BigDrems/sentinel-specs` | Current Issue #9 addendum and migration reviewed; tree clean |
+| `sentinel-api` | `feature/issue-9-observation-management` @ `acda2d2` plus local edits | `vsubjcalapre/sentinel-api` | Local tests: **373 passed**; no live PostgreSQL/Supabase or Gemini verification |
+| `sentinel-web` | `main` @ `0784659` (equal to `origin/main`) | `BigDrems/sentinel-web` | Submission, observation and consent contracts inspected; live API integration not run |
+| `sentinel-android` | `feature/9-observation-management` @ `c4a70f7` (one commit behind `origin/main`) | `BigDrems/sentinel-android` | Local Draft/sync implementation inspected; no automatic API sync |
 
 Branches **excluded** as non-authoritative: `sentinel-api` `feature/sentinel-api-backend` (old, unmerged, superseded by `main` per project owner), `feature/sentinel-api-web-proxy` and `sentinel-web` `feature/sentinel-web-api-proxy` (unmerged). They are mentioned only where they create a trap (see D-14, D-15).
 
-**Update 2026-12-08 (later the same day):** Android fixes for D-16 and D-17 applied in the `sentinel-android` working tree (not yet committed); decisions in §10; items flagged for later discussion in §11.
+**Historical Android update (2026-12-08):** Android fixes for D-16 and D-17 were recorded in the working tree; see §10. The current Issue #9 feature branch is behind `origin/main` and must not be conflated with that newer remote state.
 
-**Contributor lifecycle implementation update:** `sentinel-api` now implements the upload, per-Observation submit/replay, own-read, Needs Changes edit, and pre-claim withdrawal routes documented below. Its full API suite passes (**289 passed**). The `v1.0.1.sql` migration has not been applied to a database; web compatibility was checked against its request/route usage, but no live integration test was run. Android network sync remains out of scope.
+**Contributor lifecycle update:** `sentinel-api` implements upload, per-Observation submit/replay, owner-scoped reads, Needs Changes edit/resubmit, pre-claim withdrawal, media sanitization, and lifecycle auditing. The API includes the Web's `/v1/privacy-notice/current` compatibility alias. The latest full local API suite passes (**373 passed**). The migration has not been executed against PostgreSQL/Supabase; live Web-to-API and Gemini behavior are unverified. Android Draft sync remains unimplemented.
 
 Legend: ✅ implemented and tested · 🟡 partial · ❌ not implemented · ⛔ contradicts spec · — not applicable to this component.
+
+---
+
+## Current Issue #9 follow-up (supersedes historical rows above)
+
+| Repository | Audited state | Issue #9 relevance |
+|---|---|---|
+| `sentinel-api` | Local `feature/issue-9-observation-management` at `acda2d2`; three commits ahead of `origin/feature/issue-9-observation-management`, no commits behind; approved local follow-up edits remain uncommitted. | API provides upload, idempotent per-Observation submit/replay, owner-scoped reads, Needs Changes edit/resubmit, withdrawal, and transactional lifecycle audit. |
+| `sentinel-specs` | `main` at `cfef77e`, fast-forwarded to `origin/main`; clean. | `development/migration/v1.0.1.sql` contains the lifecycle RPC and now serializes submissions by `clientUuid` using a transaction advisory lock. Migration has not been run against PostgreSQL/Supabase. |
+| `sentinel-web` | `main` at `0784659`, equal to `origin/main`; clean. | Existing upload/submit/edit/withdraw/AI retry calls match API behavior by code inspection. Consent onboarding uses `/v1/privacy-notice/current`; API now supports it as an alias. Live web-to-API execution is unverified. |
+| `sentinel-android` | Local `feature/9-observation-management` at `c4a70f7`, one commit behind `origin/main` at `db11a8d`; no same-name remote branch; clean. | Local branch still has local-only Drafts and no automatic network sync. The newer remote-main commit is sign-in/consent work that the local feature branch has not incorporated. Do not assume remote-main changes exist on this feature branch. |
+
+| Requirement area | Current implementation and evidence | Remaining verification/work |
+|---|---|---|
+| Observation lifecycle | API submission/replay, ownership checks, reads, Needs Changes updates and pre-claim withdrawal use the lifecycle RPC. API also sanitizes media before attachment and records lifecycle audits. | PostgreSQL has not executed the migration. API tests use fakes; actual SQL transaction behavior needs staging or a PostgreSQL integration test. |
+| Idempotency | Same-owner sequential replay returns the existing Observation; foreign-owner UUID reuse is rejected. The migration serializes concurrent submissions for the same UUID before media validation. | Advisory-lock behavior has not been run against PostgreSQL in this environment; the API suite cannot prove lock semantics. |
+| Web compatibility | Web upload, create, PATCH alias, own-list, withdrawal and AI retry request shapes are supported. `/v1/privacy-notice/current` is now an alias for `/v1/privacy-notice`. | Web tests use a mock client; live Web-to-API and Storage verification remains outstanding. |
+| Android | API supplies per-record submit and own-read primitives. | Offline Draft synchronization, media upload mapping, durable retry/conflict handling and network sync tests remain unimplemented on the local Issue #9 branch; authentication/sync design must be agreed before this work. |
+| AI Analysis | Gemini provider, best-effort lifecycle hook and authenticated `/v1/me/observations/{uuid}/ai/retry` endpoint exist; mocked provider and route tests exist. | Live Gemini/provider behavior is unverified. The Android milestone's queued `/ai-analysis` contract still differs from the synchronous `/ai/retry` API contract and needs an owner decision. |
+| Validation | Focused Privacy Notice/OpenAPI/observation tests: **82 passed**. Full API suite: **373 passed**. | These are local automated tests, not live infrastructure tests. |
 
 ---
 
